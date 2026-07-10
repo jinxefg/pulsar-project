@@ -103,6 +103,9 @@ before any store listing, domain purchase, or public page.
 
 ## Status
 
-**v0 building (2026-07-10).** All concept calls answered; scope is unambiguous:
-write → seal (no peek) → arrives-on-the-date, plus the Warm Letters
-"open when..." shelf. App lives in `app/` in this repo.
+**v0 built + on GitHub (2026-07-10).** `app/` holds the Flutter app: write →
+seal (no peek) → arrives-on-the-date, plus the Warm Letters "open when..."
+shelf. Text-only, local storage behind the Marginalia storage seam. Next
+builds: PWA deploy (jinxefg.github.io/pulsar/, Marginalia pattern) and
+Supabase accounts + sync. Open design question: what happens to an opened
+warm letter — archive forever vs "re-seal a copy."
