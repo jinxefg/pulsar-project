@@ -1,0 +1,87 @@
+import 'package:flutter/material.dart';
+
+import '../models/models.dart';
+import '../store/store.dart';
+import '../theme.dart';
+import 'letter_page.dart';
+
+/// Opened letters, newest opening first. Readable forever.
+class ArchiveScreen extends StatelessWidget {
+  const ArchiveScreen({super.key, required this.store});
+
+  final PulsarStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, _) {
+        final opened = store.opened;
+        return Scaffold(
+          appBar: AppBar(title: const Text('Archive')),
+          body: opened.isEmpty
+              ? const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(40),
+                    child: Text(
+                      'Opened letters live here.\nNone yet — they\'re still on their way.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                          fontFamily: 'Lora',
+                          color: PPalette.faded,
+                          fontSize: 16,
+                          height: 1.6),
+                    ),
+                  ),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                  itemCount: opened.length,
+                  itemBuilder: (context, i) {
+                    final l = opened[i];
+                    final firstLine = l.body
+                        .trim()
+                        .split('\n')
+                        .firstWhere((s) => s.trim().isNotEmpty,
+                            orElse: () => '');
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Card(
+                        color: PPalette.paper,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 18, vertical: 8),
+                          title: Text(
+                            firstLine,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: letterBody.copyWith(fontSize: 16),
+                          ),
+                          subtitle: Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Text(
+                              l.kind == SealKind.warm
+                                  ? 'Opened when ${l.condition} · ${prettyDate(l.openedAt!)}'
+                                  : 'Sealed ${prettyDate(l.writtenAt)} · '
+                                      'Opened ${prettyDate(l.openedAt!)}',
+                              style: const TextStyle(
+                                  color: PPalette.inkFaded, fontSize: 13),
+                            ),
+                          ),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                                builder: (_) => LetterPage(letter: l)),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+        );
+      },
+    );
+  }
+}
