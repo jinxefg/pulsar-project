@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../store/store.dart';
 import '../theme.dart';
+import 'night_sky.dart';
+import 'seal_ceremony.dart';
 
 /// The front door. Pulsar leads with the writing ritual (Allysa's call):
 /// a sheet of paper, your honest voice, and a seal at the end of it.
@@ -31,95 +33,130 @@ class _WriteScreenState extends State<WriteScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Pulsar')),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-          children: [
-            const Text(
-              'A letter to future you',
-              style: TextStyle(
-                fontFamily: 'Lora',
-                fontSize: 28,
-                color: PPalette.starlight,
+    return NightSky(
+      seed: 7,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(title: const Text('Pulsar')),
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+            children: [
+              const Text(
+                'A letter to future you',
+                style: TextStyle(
+                  fontFamily: 'Lora',
+                  fontSize: 28,
+                  color: PPalette.starlight,
+                ),
               ),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Write it honestly — no one reads it but the person '
-              'you\'ll be. Seal it, and it stays sealed until it arrives.',
-              style: TextStyle(color: PPalette.faded, height: 1.5),
-            ),
-            const SizedBox(height: 20),
-            // The paper. Cream against the night — the one bright thing here.
-            Container(
-              decoration: BoxDecoration(
-                color: PPalette.paper,
-                borderRadius: BorderRadius.circular(18),
+              const SizedBox(height: 6),
+              const Text(
+                'Write it honestly — no one reads it but the person '
+                'you\'ll be. Seal it, and it stays sealed until it arrives.',
+                style: TextStyle(color: PPalette.faded, height: 1.5),
               ),
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    prettyDate(DateTime.now()),
-                    style: const TextStyle(
-                      fontFamily: 'Lora',
-                      fontStyle: FontStyle.italic,
-                      color: PPalette.inkFaded,
+              const SizedBox(height: 20),
+              // The paper. Cream against the night — the one bright thing
+              // here, floating a little above the dark.
+              Container(
+                decoration: BoxDecoration(
+                  color: PPalette.paper,
+                  borderRadius: BorderRadius.circular(18),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.45),
+                      blurRadius: 26,
+                      offset: const Offset(0, 12),
                     ),
-                  ),
-                  TextField(
-                    controller: _body,
-                    onChanged: (_) {
-                      if (_writing != _hasWords) {
-                        setState(() => _writing = _hasWords);
-                      }
-                    },
-                    maxLines: null,
-                    minLines: 10,
-                    style: letterBody,
-                    cursorColor: PPalette.ink,
-                    decoration: const InputDecoration(
-                      border: InputBorder.none,
-                      hintText: 'Dear future me,',
-                      hintStyle: TextStyle(
+                    BoxShadow(
+                      color: PPalette.pulse.withValues(alpha: 0.07),
+                      blurRadius: 48,
+                      spreadRadius: 6,
+                    ),
+                  ],
+                ),
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      prettyDate(DateTime.now()),
+                      style: const TextStyle(
                         fontFamily: 'Lora',
-                        fontSize: 17,
+                        fontStyle: FontStyle.italic,
                         color: PPalette.inkFaded,
                       ),
                     ),
+                    TextField(
+                      controller: _body,
+                      onChanged: (_) {
+                        if (_writing != _hasWords) {
+                          setState(() => _writing = _hasWords);
+                        }
+                      },
+                      maxLines: null,
+                      minLines: 10,
+                      style: letterBody,
+                      cursorColor: PPalette.ink,
+                      decoration: const InputDecoration(
+                        border: InputBorder.none,
+                        hintText: 'Dear future me,',
+                        hintStyle: TextStyle(
+                          fontFamily: 'Lora',
+                          fontSize: 17,
+                          color: PPalette.inkFaded,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: _envelope,
+                style: const TextStyle(color: PPalette.starlight),
+                decoration: InputDecoration(
+                  labelText: 'On the envelope (optional)',
+                  helperText:
+                      'The one line you\'ll see while it waits, sealed.',
+                  helperStyle: const TextStyle(color: PPalette.faded),
+                  labelStyle: const TextStyle(color: PPalette.faded),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: PPalette.seam),
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              controller: _envelope,
-              style: const TextStyle(color: PPalette.starlight),
-              decoration: InputDecoration(
-                labelText: 'On the envelope (optional)',
-                helperText: 'The one line you\'ll see while it waits, sealed.',
-                helperStyle: const TextStyle(color: PPalette.faded),
-                labelStyle: const TextStyle(color: PPalette.faded),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: PPalette.seam),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: PPalette.pulse),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: PPalette.pulse),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 20),
-            FilledButton.icon(
-              onPressed: _writing ? _startSeal : null,
-              icon: const Icon(Icons.mail_lock_outlined),
-              label: const Text('Seal this letter'),
-            ),
-          ],
+              const SizedBox(height: 20),
+              // The seal glows awake once there are words worth keeping.
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 500),
+                curve: Curves.easeOut,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: _writing
+                      ? [
+                          BoxShadow(
+                            color: PPalette.pulse.withValues(alpha: 0.30),
+                            blurRadius: 26,
+                            spreadRadius: 1,
+                          ),
+                        ]
+                      : const [],
+                ),
+                child: FilledButton.icon(
+                  onPressed: _writing ? _startSeal : null,
+                  icon: const Icon(Icons.mail_lock_outlined),
+                  label: const Text('Seal this letter'),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -137,56 +174,22 @@ class _WriteScreenState extends State<WriteScreen> {
     );
     if (choice == null || !mounted) return;
 
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: PPalette.dusk,
-        title: const Text('Seal it?',
-            style: TextStyle(fontFamily: 'Lora', color: PPalette.starlight)),
-        content: Text(
-          choice.kind == SealKind.date
-              ? 'Once sealed, there\'s no peeking — not even once. '
-                  'It arrives ${prettyDate(choice.deliverOn!)}.'
-              : 'It goes on your "open when..." shelf: '
-                  '${choice.condition}. Sealed until one of those days.',
-          style: const TextStyle(color: PPalette.faded, height: 1.5),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Keep writing',
-                style: TextStyle(color: PPalette.faded)),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Seal it'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-
-    await widget.store.seal(
+    // The ceremony carries it from here: confirm, stamp, rise, gone.
+    final sealed = await showSealCeremony(
+      context,
+      store: widget.store,
       kind: choice.kind,
       body: _body.text.trim(),
       envelopeNote: _envelope.text,
       deliverOn: choice.deliverOn,
       condition: choice.condition,
     );
-    if (!mounted) return;
+    if (sealed != true || !mounted) return;
+
     _body.clear();
     _envelope.clear();
     setState(() => _writing = false);
     FocusScope.of(context).unfocus();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          choice.kind == SealKind.date
-              ? 'Sealed. It arrives ${prettyDate(choice.deliverOn!)}. ✳'
-              : 'Sealed. It\'ll be there when you need it. ✳',
-        ),
-      ),
-    );
   }
 }
 

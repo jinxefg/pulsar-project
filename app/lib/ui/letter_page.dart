@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../store/store.dart';
 import '../theme.dart';
+import 'night_sky.dart';
 
 /// Break the seal and read: marks the letter opened, then shows it.
 /// The store mutation happens here, at the ceremony, nowhere else.
@@ -15,7 +16,7 @@ Future<void> openLetterCeremony(
   );
 }
 
-/// An opened letter, read on its own paper.
+/// An opened letter, read on its own paper — unfolding as it arrives.
 class LetterPage extends StatelessWidget {
   const LetterPage({super.key, required this.letter});
 
@@ -26,41 +27,83 @@ class LetterPage extends StatelessWidget {
     final opened = letter.openedAt;
     final transit =
         opened == null ? null : daysBetween(letter.writtenAt, opened);
-    return Scaffold(
-      appBar: AppBar(title: const Text('')),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
-          children: [
-            Container(
-              decoration: BoxDecoration(
-                color: PPalette.paper,
-                borderRadius: BorderRadius.circular(18),
+    final note = letter.envelopeNote?.trim() ?? '';
+    return NightSky(
+      seed: 29,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(title: const Text('')),
+        body: SafeArea(
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: const Duration(milliseconds: 650),
+            curve: Curves.easeOutCubic,
+            builder: (context, reveal, child) => Opacity(
+              opacity: reveal,
+              child: Transform.scale(
+                scale: 0.95 + 0.05 * reveal,
+                child: child,
               ),
-              padding: const EdgeInsets.fromLTRB(22, 20, 22, 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    prettyDate(letter.writtenAt),
-                    style: const TextStyle(
-                      fontFamily: 'Lora',
-                      fontStyle: FontStyle.italic,
-                      color: PPalette.inkFaded,
+            ),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+              children: [
+                if (note.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(
+                      '“$note”',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontFamily: 'Lora',
+                        fontStyle: FontStyle.italic,
+                        color: PPalette.faded,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  Text(letter.body, style: letterBody),
-                ],
-              ),
+                Container(
+                  decoration: BoxDecoration(
+                    color: PPalette.paper,
+                    borderRadius: BorderRadius.circular(18),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.45),
+                        blurRadius: 26,
+                        offset: const Offset(0, 12),
+                      ),
+                      BoxShadow(
+                        color: PPalette.pulse.withValues(alpha: 0.06),
+                        blurRadius: 48,
+                        spreadRadius: 6,
+                      ),
+                    ],
+                  ),
+                  padding: const EdgeInsets.fromLTRB(22, 20, 22, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        prettyDate(letter.writtenAt),
+                        style: const TextStyle(
+                          fontFamily: 'Lora',
+                          fontStyle: FontStyle.italic,
+                          color: PPalette.inkFaded,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(letter.body, style: letterBody),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  _journeyLine(letter, opened, transit),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: PPalette.faded, height: 1.5),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
-            Text(
-              _journeyLine(letter, opened, transit),
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: PPalette.faded, height: 1.5),
-            ),
-          ],
+          ),
         ),
       ),
     );

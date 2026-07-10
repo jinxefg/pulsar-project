@@ -36,7 +36,13 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
-  int _tab = 0;
+  // `?tab=sealed|archive` deep-links a tab on web (and lets deploy checks
+  // screenshot each screen); everywhere else Uri.base has no query.
+  int _tab = switch (Uri.base.queryParameters['tab']) {
+    'sealed' => 1,
+    'archive' => 2,
+    _ => 0,
+  };
 
   @override
   Widget build(BuildContext context) {

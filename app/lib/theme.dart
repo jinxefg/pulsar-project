@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 
 /// Greppable on the served bundle — bump per deploy.
-const kBuildStamp = 'Pulsar v0 · build 2';
+const kBuildStamp = 'Pulsar v0 · build 3';
 
 /// Pulsar's palette: letters as cream paper against a night sky, with a
 /// signal-gold accent — the pulse. Warm dark, not cold; blue-not-lavender.
 abstract final class PPalette {
   /// The night — app background.
   static const night = Color(0xFF14161F);
+
+  /// The top of the sky — the gradient deepens away from the ground.
+  static const nightDeep = Color(0xFF0C0E16);
 
   /// A shade up from the night — cards, sheets, envelopes.
   static const dusk = Color(0xFF1E212E);
@@ -54,7 +57,8 @@ ThemeData pulsarTheme() {
   return base.copyWith(
     scaffoldBackgroundColor: PPalette.night,
     appBarTheme: const AppBarTheme(
-      backgroundColor: PPalette.night,
+      // Transparent so the starfield behind each screen shows through.
+      backgroundColor: Colors.transparent,
       foregroundColor: PPalette.starlight,
       elevation: 0,
       centerTitle: false,
@@ -130,4 +134,12 @@ int daysBetween(DateTime from, DateTime to) {
   final a = DateTime(from.year, from.month, from.day);
   final b = DateTime(to.year, to.month, to.day);
   return b.difference(a).inDays;
+}
+
+/// How far along its journey a letter is, 0 (just sealed) to 1 (arrived).
+/// Same-day seal-and-arrive counts as a whole journey, not a zero-length one.
+double transitProgress(DateTime written, DateTime deliverOn, DateTime now) {
+  final total = daysBetween(written, deliverOn);
+  if (total <= 0) return 1;
+  return (daysBetween(written, now) / total).clamp(0.0, 1.0);
 }
