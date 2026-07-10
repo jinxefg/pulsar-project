@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+/// Greppable on the served bundle — bump per deploy.
+const kBuildStamp = 'Pulsar v0 · build 2';
+
 /// Pulsar's palette: letters as cream paper against a night sky, with a
 /// signal-gold accent — the pulse. Warm dark, not cold; blue-not-lavender.
 abstract final class PPalette {

@@ -19,6 +19,16 @@ class ArchiveScreen extends StatelessWidget {
         final opened = store.opened;
         return Scaffold(
           appBar: AppBar(title: const Text('Archive')),
+          bottomNavigationBar: const SafeArea(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: 6),
+              child: Text(
+                kBuildStamp,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: PPalette.seam, fontSize: 11),
+              ),
+            ),
+          ),
           body: opened.isEmpty
               ? const Center(
                   child: Padding(
