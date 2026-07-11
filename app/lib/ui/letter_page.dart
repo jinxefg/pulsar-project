@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../theme.dart';
 import 'night_sky.dart';
+import 'signal_star.dart';
+import 'stationery.dart';
 
 /// An opened letter, read on its own paper — unfolding as it arrives.
 /// Breaking the seal lives in open_ceremony.dart; this page only reads.
@@ -50,27 +52,23 @@ class LetterPage extends StatelessWidget {
                       ),
                     ),
                   ),
-                Container(
-                  decoration: BoxDecoration(
-                    color: PPalette.paper,
-                    borderRadius: BorderRadius.circular(18),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.45),
-                        blurRadius: 26,
-                        offset: const Offset(0, 12),
-                      ),
-                      BoxShadow(
-                        color: PPalette.pulse.withValues(alpha: 0.06),
-                        blurRadius: 48,
-                        spreadRadius: 6,
-                      ),
-                    ],
-                  ),
+                // The sheet itself — creased where it lay folded in its
+                // envelope all the way here.
+                Stationery(
+                  seed: letter.id.hashCode,
+                  creased: true,
+                  glowAlpha: 0.06,
                   padding: const EdgeInsets.fromLTRB(22, 20, 22, 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Center(
+                        child: SignalStar(
+                          size: 10,
+                          color: PPalette.pulseInk.withValues(alpha: 0.75),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
                       Text(
                         prettyDate(letter.writtenAt),
                         style: const TextStyle(

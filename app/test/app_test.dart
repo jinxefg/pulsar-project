@@ -128,4 +128,93 @@ void main() {
     expect(store.waiting, hasLength(1));
     expect(find.text('It passes. It always has.'), findsNothing);
   });
+
+  testWidgets('holding an envelope offers to let that letter go',
+      (tester) async {
+    final store = await freshStore(now: () => DateTime(2026, 7, 10));
+    await store.seal(
+      kind: SealKind.date,
+      body: 'test letter',
+      deliverOn: DateTime(2027, 7, 10),
+      envelopeNote: 'a test run',
+    );
+
+    await tester.pumpWidget(PulsarApp(store: store));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sealed'));
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.text('a test run'));
+    await tester.pumpAndSettle();
+    expect(find.text('Let this letter go?'), findsOneWidget);
+
+    // "Keep it" changes nothing.
+    await tester.tap(find.text('Keep it'));
+    await tester.pumpAndSettle();
+    expect(store.letters, hasLength(1));
+
+    await tester.longPress(find.text('a test run'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Let it go'));
+    await tester.pumpAndSettle();
+    expect(store.letters, isEmpty);
+    expect(find.textContaining('Nothing sealed yet.'), findsOneWidget);
+  });
+
+  testWidgets('start fresh clears every letter, sealed and opened alike',
+      (tester) async {
+    final store = await freshStore(now: () => DateTime(2026, 7, 10));
+    await store.seal(
+      kind: SealKind.date,
+      body: 'still traveling',
+      deliverOn: DateTime(2027, 7, 10),
+    );
+    final w = await store.seal(
+      kind: SealKind.warm,
+      body: 'already read',
+      condition: 'you want to quit',
+    );
+    await store.open(w.id);
+
+    await tester.pumpWidget(PulsarApp(store: store));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sealed'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Start fresh'));
+    await tester.pumpAndSettle();
+    expect(find.text('Start fresh?'), findsOneWidget);
+    expect(find.textContaining('no undo'), findsOneWidget);
+
+    await tester.tap(find.text('Start fresh').last);
+    await tester.pumpAndSettle();
+    expect(store.letters, isEmpty);
+    expect(find.textContaining('Nothing sealed yet.'), findsOneWidget);
+    // With nothing left, the sweep hides — nothing to start fresh from.
+    expect(find.byTooltip('Start fresh'), findsNothing);
+  });
+
+  testWidgets('an opened letter can be let go from the archive',
+      (tester) async {
+    final store = await freshStore(now: () => DateTime(2026, 7, 10));
+    final w = await store.seal(
+      kind: SealKind.warm,
+      body: 'read and released',
+      condition: 'you can\'t sleep',
+    );
+    await store.open(w.id);
+
+    await tester.pumpWidget(PulsarApp(store: store));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Archive'));
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.textContaining('read and released'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('leaves the archive'), findsOneWidget);
+    await tester.tap(find.text('Let it go'));
+    await tester.pumpAndSettle();
+    expect(store.letters, isEmpty);
+    expect(find.textContaining('None yet'), findsOneWidget);
+  });
 }

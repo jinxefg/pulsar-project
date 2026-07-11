@@ -5,6 +5,8 @@ import '../store/store.dart';
 import '../theme.dart';
 import 'night_sky.dart';
 import 'seal_ceremony.dart';
+import 'signal_star.dart';
+import 'stationery.dart';
 
 /// The front door. Pulsar leads with the writing ritual (Allysa's call):
 /// a sheet of paper, your honest voice, and a seal at the end of it.
@@ -58,28 +60,21 @@ class _WriteScreenState extends State<WriteScreen> {
               ),
               const SizedBox(height: 20),
               // The paper. Cream against the night — the one bright thing
-              // here, floating a little above the dark.
-              Container(
-                decoration: BoxDecoration(
-                  color: PPalette.paper,
-                  borderRadius: BorderRadius.circular(18),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.45),
-                      blurRadius: 26,
-                      offset: const Offset(0, 12),
-                    ),
-                    BoxShadow(
-                      color: PPalette.pulse.withValues(alpha: 0.07),
-                      blurRadius: 48,
-                      spreadRadius: 6,
-                    ),
-                  ],
-                ),
+              // here, floating a little above the dark. Fresh from the
+              // drawer: grained, uncreased, the letterhead's little star.
+              Stationery(
+                seed: 3,
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Center(
+                      child: SignalStar(
+                        size: 10,
+                        color: PPalette.pulseInk.withValues(alpha: 0.75),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
                     Text(
                       prettyDate(DateTime.now()),
                       style: const TextStyle(

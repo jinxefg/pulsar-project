@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../store/store.dart';
 import '../theme.dart';
+import 'envelope.dart';
 import 'letter_page.dart';
 import 'night_sky.dart';
 import 'signal_star.dart';
@@ -281,8 +282,9 @@ class _OpenCeremonyPageState extends State<OpenCeremonyPage>
   }
 }
 
-/// The letter as it lands: the same cream envelope the seal ceremony sent
-/// away, wax stamp intact — until [breakT] shatters it into sparks.
+/// The letter as it lands: the same folded envelope the seal ceremony sent
+/// away, wax intact at the flaps' meeting point — until [breakT] shatters
+/// it into sparks that fly right off the paper's edge.
 class _ArrivedEnvelope extends StatelessWidget {
   const _ArrivedEnvelope({required this.line, required this.breakT});
 
@@ -293,47 +295,14 @@ class _ArrivedEnvelope extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 264,
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-      decoration: BoxDecoration(
-        color: PPalette.paper,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.45),
-            blurRadius: 22,
-            offset: const Offset(0, 10),
-          ),
-          BoxShadow(
-            color: PPalette.pulse.withValues(alpha: 0.10),
-            blurRadius: 40,
-            spreadRadius: 4,
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            line,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontFamily: 'Lora',
-              fontStyle: FontStyle.italic,
-              fontSize: 15,
-              color: PPalette.ink,
-            ),
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            width: 26,
-            height: 26,
-            child: CustomPaint(painter: _SealBreakPainter(breakT)),
-          ),
-        ],
+    return CeremonyEnvelope(
+      line: line,
+      seed: line.hashCode,
+      glowAlpha: 0.10,
+      seal: SizedBox(
+        width: 30,
+        height: 30,
+        child: CustomPaint(painter: _SealBreakPainter(breakT)),
       ),
     );
   }

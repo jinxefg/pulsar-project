@@ -80,6 +80,21 @@ class PulsarStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Letting one letter go — sealed or opened, it leaves for good.
+  Future<void> remove(String id) async {
+    letters.removeWhere((l) => l.id == id);
+    await _save();
+    notifyListeners();
+  }
+
+  /// The clean slate: every letter, gone. For clearing test letters
+  /// before the real thing begins.
+  Future<void> clearAll() async {
+    letters.clear();
+    await _save();
+    notifyListeners();
+  }
+
   // Shelves — derived fresh on every read so midnight needs no timer.
 
   List<Letter> get inTransit => _where(LetterState.inTransit)

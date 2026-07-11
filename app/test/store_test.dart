@@ -109,6 +109,47 @@ void main() {
     expect(store.opened.map((l) => l.id), [far.id, near.id]);
   });
 
+  test('remove lets one letter go and it stays gone after reload', () async {
+    final storage = InMemoryStorage();
+    final store = PulsarStore(storage);
+    store.now = () => DateTime(2026, 7, 11);
+    await store.load();
+
+    final keep = await store.seal(
+        kind: SealKind.date, body: 'keep', deliverOn: DateTime(2027, 1, 1));
+    final gone = await store.seal(
+        kind: SealKind.warm, body: 'gone', condition: 'you want to quit');
+
+    await store.remove(gone.id);
+    expect(store.letters.map((l) => l.id), [keep.id]);
+
+    final reloaded = PulsarStore(storage);
+    await reloaded.load();
+    expect(reloaded.letters.map((l) => l.id), [keep.id]);
+  });
+
+  test('clearAll is the clean slate — and it persists', () async {
+    final storage = InMemoryStorage();
+    final store = PulsarStore(storage);
+    store.now = () => DateTime(2026, 7, 11);
+    await store.load();
+
+    await store.seal(
+        kind: SealKind.date, body: 'a', deliverOn: DateTime(2027, 1, 1));
+    final opened = await store.seal(
+        kind: SealKind.warm, body: 'b', condition: 'you can\'t sleep');
+    await store.open(opened.id);
+    expect(store.letters, hasLength(2));
+
+    await store.clearAll();
+    expect(store.letters, isEmpty);
+    expect(store.sealedCount, 0);
+
+    final reloaded = PulsarStore(storage);
+    await reloaded.load();
+    expect(reloaded.letters, isEmpty);
+  });
+
   test('corrupt storage loads as an empty shelf, not a crash', () async {
     final storage = InMemoryStorage();
     await storage.write('{not json');

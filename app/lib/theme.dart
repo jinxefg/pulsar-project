@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// Greppable on the served bundle — bump per deploy.
-const kBuildStamp = 'Pulsar v0 · build 5';
+const kBuildStamp = 'Pulsar v0 · build 6';
 
 /// Pulsar's palette: letters as cream paper against a night sky, with a
 /// signal-gold accent — the pulse. Warm dark, not cold; blue-not-lavender.
@@ -29,6 +29,15 @@ abstract final class PPalette {
 
   /// Letter paper — the writing surface and opened letters.
   static const paper = Color(0xFFF5EFE3);
+
+  /// The top of a sheet, where the light lands.
+  static const paperLit = Color(0xFFFBF7ED);
+
+  /// The bottom of a sheet, falling toward shadow.
+  static const paperShade = Color(0xFFECE3CF);
+
+  /// The signal's gold, inked — dark enough to read on paper.
+  static const pulseInk = Color(0xFF9A6E23);
 
   /// Ink on paper.
   static const ink = Color(0xFF2E2A24);

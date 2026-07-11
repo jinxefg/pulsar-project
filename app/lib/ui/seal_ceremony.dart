@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../store/store.dart';
 import '../theme.dart';
+import 'envelope.dart';
 import 'night_sky.dart';
 import 'pulse.dart';
 import 'signal_star.dart';
@@ -317,8 +318,9 @@ class _SealCeremonyPageState extends State<SealCeremonyPage>
   }
 }
 
-/// The sealed letter as it looks from the outside: cream, one line, and —
-/// once stamped — a gold seal.
+/// The sealed letter as it looks from the outside: the folded envelope,
+/// its note along the bottom, and — once stamped — the gold wax pressed
+/// exactly where the flaps meet.
 class _Envelope extends StatelessWidget {
   const _Envelope({required this.line, this.stamp = 0});
 
@@ -329,69 +331,34 @@ class _Envelope extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 264,
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-      decoration: BoxDecoration(
-        color: PPalette.paper,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.45),
-            blurRadius: 22,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            line,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontFamily: 'Lora',
-              fontStyle: FontStyle.italic,
-              fontSize: 15,
-              color: PPalette.ink,
-            ),
-          ),
-          const SizedBox(height: 14),
-          // The wax: a gold disc that stamps in.
-          SizedBox(
-            height: 26,
-            child: stamp <= 0
-                ? const SizedBox.shrink()
-                : Transform.scale(
-                    scale: 0.6 + 0.4 * stamp,
-                    child: Opacity(
-                      opacity: stamp.clamp(0.0, 1.0),
-                      child: Container(
-                        width: 26,
-                        height: 26,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: PPalette.pulse,
-                          boxShadow: [
-                            BoxShadow(
-                              color:
-                                  PPalette.pulse.withValues(alpha: 0.5),
-                              blurRadius: 12,
-                            ),
-                          ],
-                        ),
-                        child: const Center(
-                          child:
-                              SignalStar(size: 15, color: PPalette.night),
-                        ),
+    return CeremonyEnvelope(
+      line: line,
+      seed: line.hashCode,
+      seal: stamp <= 0
+          ? null
+          : Transform.scale(
+              scale: 0.6 + 0.4 * stamp,
+              child: Opacity(
+                opacity: stamp.clamp(0.0, 1.0),
+                child: Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: PPalette.pulse,
+                    boxShadow: [
+                      BoxShadow(
+                        color: PPalette.pulse.withValues(alpha: 0.5),
+                        blurRadius: 12,
                       ),
-                    ),
+                    ],
                   ),
-          ),
-        ],
-      ),
+                  child: const Center(
+                    child: SignalStar(size: 16, color: PPalette.night),
+                  ),
+                ),
+              ),
+            ),
     );
   }
 }
