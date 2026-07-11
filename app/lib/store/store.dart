@@ -14,6 +14,12 @@ class PulsarStore extends ChangeNotifier {
 
   final List<Letter> letters = [];
 
+  /// Deleted-letter tombstones (id → deletedAt, UTC). Sync needs a deletion
+  /// to out-argue the synced copy, so letting a letter go leaves a dated
+  /// marker instead of just vanishing. Tiny — ids and timestamps, never
+  /// the words.
+  final Map<String, DateTime> tombstones = {};
+
   bool _loaded = false;
   bool get loaded => _loaded;
 
@@ -29,6 +35,10 @@ class PulsarStore extends ChangeNotifier {
           (doc['letters'] as List? ?? const [])
               .map((j) => Letter.fromJson((j as Map).cast())),
         );
+        ((doc['tombstones'] as Map?) ?? const {}).forEach((id, at) {
+          final t = DateTime.tryParse('$at');
+          if (t != null) tombstones['$id'] = t.toUtc();
+        });
       } catch (e) {
         debugPrint('pulsar: could not read saved letters: $e');
       }
@@ -41,6 +51,9 @@ class PulsarStore extends ChangeNotifier {
     await _storage.write(jsonEncode({
       'version': 1,
       'letters': letters.map((l) => l.toJson()).toList(),
+      if (tombstones.isNotEmpty)
+        'tombstones':
+            tombstones.map((id, at) => MapEntry(id, at.toIso8601String())),
     }));
   }
 
@@ -81,8 +94,10 @@ class PulsarStore extends ChangeNotifier {
   }
 
   /// Letting one letter go — sealed or opened, it leaves for good.
+  /// The tombstone makes "for good" hold across devices too.
   Future<void> remove(String id) async {
     letters.removeWhere((l) => l.id == id);
+    tombstones[id] = DateTime.now().toUtc();
     await _save();
     notifyListeners();
   }
@@ -90,6 +105,10 @@ class PulsarStore extends ChangeNotifier {
   /// The clean slate: every letter, gone. For clearing test letters
   /// before the real thing begins.
   Future<void> clearAll() async {
+    final now = DateTime.now().toUtc();
+    for (final l in letters) {
+      tombstones[l.id] = now;
+    }
     letters.clear();
     await _save();
     notifyListeners();
@@ -113,4 +132,38 @@ class PulsarStore extends ChangeNotifier {
 
   List<Letter> _where(LetterState s) =>
       letters.where((l) => l.stateOn(now()) == s).toList();
+
+  // ── Sync engine surface ────────────────────────────────────────────────
+  // Batch mutations applied while merging the remote copy. None of these
+  // persist or notify on their own; the engine calls [commitRemoteChanges]
+  // once at the end of a round that pulled anything. The no-peek seal holds
+  // untouched: a pulled letter's state still derives from the clock, and
+  // nothing here renders a body.
+
+  /// Insert or replace a letter with the remote copy; clears any tombstone
+  /// (a save that postdates a delete resurrects the letter).
+  void applyRemoteLetter(Letter l) {
+    tombstones.remove(l.id);
+    final i = letters.indexWhere((x) => x.id == l.id);
+    if (i >= 0) {
+      letters[i] = l;
+    } else {
+      letters.add(l);
+    }
+  }
+
+  /// Honor a remote deletion (or record its tombstone for a letter this
+  /// device never had).
+  void applyRemoteDelete(String id, DateTime deletedAt) {
+    letters.removeWhere((l) => l.id == id);
+    final existing = tombstones[id];
+    if (existing == null || deletedAt.isAfter(existing)) {
+      tombstones[id] = deletedAt.toUtc();
+    }
+  }
+
+  Future<void> commitRemoteChanges() async {
+    await _save();
+    notifyListeners();
+  }
 }
