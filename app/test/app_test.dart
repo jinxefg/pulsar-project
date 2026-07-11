@@ -86,9 +86,17 @@ void main() {
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
 
+    // The arrival ceremony plays first — the body stays private until the
+    // reader asks for it.
+    expect(find.text('It found you.'), findsOneWidget);
+    expect(find.text('Hello from a year ago.'), findsNothing);
+    expect(store.opened, hasLength(1));
+
+    await tester.tap(find.text('Read it ✳'));
+    await tester.pumpAndSettle();
+
     // The letter page shows the body at last.
     expect(find.text('Hello from a year ago.'), findsOneWidget);
-    expect(store.opened, hasLength(1));
 
     await tester.pageBack();
     await tester.pumpAndSettle();

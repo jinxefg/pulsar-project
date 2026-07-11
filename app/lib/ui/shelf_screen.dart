@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../store/store.dart';
 import '../theme.dart';
-import 'letter_page.dart';
 import 'night_sky.dart';
+import 'open_ceremony.dart';
 import 'pulse.dart';
 import 'signal_star.dart';
 
@@ -312,40 +312,9 @@ class _WarmCard extends StatelessWidget {
                   fontFamily: 'Lora', color: PPalette.starlight, fontSize: 16)),
           subtitle: Text('Sealed ${prettyDate(letter.writtenAt)}',
               style: const TextStyle(color: PPalette.faded)),
-          onTap: () async {
-            final today = await showDialog<bool>(
-              context: context,
-              builder: (context) => AlertDialog(
-                backgroundColor: PPalette.dusk,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                  side: const BorderSide(color: PPalette.seam),
-                ),
-                title: const Text('Is today one of those days?',
-                    style: TextStyle(
-                        fontFamily: 'Lora', color: PPalette.starlight)),
-                content: Text(
-                  'You sealed this for when ${letter.condition}. '
-                  'Once opened, it stays opened.',
-                  style: const TextStyle(color: PPalette.faded, height: 1.5),
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(context, false),
-                    child: const Text('Not today',
-                        style: TextStyle(color: PPalette.faded)),
-                  ),
-                  FilledButton(
-                    onPressed: () => Navigator.pop(context, true),
-                    child: const Text('Open it'),
-                  ),
-                ],
-              ),
-            );
-            if (today == true && context.mounted) {
-              await openLetterCeremony(context, store, letter);
-            }
-          },
+          // The "is today one of those days?" guard lives inside the
+          // ceremony now, asked on the open night instead of a dialog.
+          onTap: () => openLetterCeremony(context, store, letter),
         ),
       ),
     );

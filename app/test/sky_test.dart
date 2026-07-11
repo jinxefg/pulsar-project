@@ -59,4 +59,21 @@ void main() {
       expect(transitProgress(written, written, written), 1);
     });
   });
+
+  group('days between', () {
+    test('a span across a DST change still counts whole calendar days', () {
+      // In a DST timezone the local difference is 183 days 23 hours, and
+      // inDays used to floor it to 183. Jan 8 → Jul 11 is 184 days.
+      expect(daysBetween(DateTime(2026, 1, 8), DateTime(2026, 7, 11)), 184);
+      // And the fall-back direction can't overcount either.
+      expect(daysBetween(DateTime(2026, 7, 11), DateTime(2027, 1, 8)), 181);
+    });
+
+    test('clock-of-day never changes the count', () {
+      expect(
+          daysBetween(
+              DateTime(2026, 7, 10, 23, 59), DateTime(2026, 7, 11, 0, 1)),
+          1);
+    });
+  });
 }

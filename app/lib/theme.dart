@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// Greppable on the served bundle — bump per deploy.
-const kBuildStamp = 'Pulsar v0 · build 4';
+const kBuildStamp = 'Pulsar v0 · build 5';
 
 /// Pulsar's palette: letters as cream paper against a night sky, with a
 /// signal-gold accent — the pulse. Warm dark, not cold; blue-not-lavender.
@@ -129,10 +129,12 @@ String prettyDate(DateTime d) {
   return '${months[d.month - 1]} ${d.day}, ${d.year}';
 }
 
-/// Whole days between two calendar dates, clock-of-day ignored.
+/// Whole days between two calendar dates, clock-of-day ignored. Compared
+/// in UTC: a local-midnight difference across a DST change is 23 or 25
+/// hours, and inDays would round a 184-day journey down to 183.
 int daysBetween(DateTime from, DateTime to) {
-  final a = DateTime(from.year, from.month, from.day);
-  final b = DateTime(to.year, to.month, to.day);
+  final a = DateTime.utc(from.year, from.month, from.day);
+  final b = DateTime.utc(to.year, to.month, to.day);
   return b.difference(a).inDays;
 }
 

@@ -1,22 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../models/models.dart';
-import '../store/store.dart';
 import '../theme.dart';
 import 'night_sky.dart';
 
-/// Break the seal and read: marks the letter opened, then shows it.
-/// The store mutation happens here, at the ceremony, nowhere else.
-Future<void> openLetterCeremony(
-    BuildContext context, PulsarStore store, Letter letter) async {
-  await store.open(letter.id);
-  if (!context.mounted) return;
-  await Navigator.of(context).push(
-    MaterialPageRoute(builder: (_) => LetterPage(letter: letter)),
-  );
-}
-
 /// An opened letter, read on its own paper — unfolding as it arrives.
+/// Breaking the seal lives in open_ceremony.dart; this page only reads.
 class LetterPage extends StatelessWidget {
   const LetterPage({super.key, required this.letter});
 
