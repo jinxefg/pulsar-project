@@ -5,7 +5,6 @@ import '../store/store.dart';
 import '../theme.dart';
 import 'night_sky.dart';
 import 'seal_ceremony.dart';
-import 'signal_star.dart';
 import 'stationery.dart';
 
 /// The front door. Pulsar leads with the writing ritual (Allysa's call):
@@ -68,12 +67,7 @@ class _WriteScreenState extends State<WriteScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Center(
-                      child: SignalStar(
-                        size: 10,
-                        color: PPalette.pulseInk.withValues(alpha: 0.75),
-                      ),
-                    ),
+                    const Letterhead(),
                     const SizedBox(height: 10),
                     Text(
                       prettyDate(DateTime.now()),

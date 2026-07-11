@@ -4,6 +4,7 @@ import '../models/models.dart';
 import '../store/store.dart';
 import '../theme.dart';
 import 'envelope.dart';
+import 'fold.dart';
 import 'night_sky.dart';
 import 'pulse.dart';
 import 'signal_star.dart';
@@ -75,7 +76,7 @@ class _SealCeremonyPageState extends State<SealCeremonyPage>
     super.initState();
     _ctl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 3000),
+      duration: const Duration(milliseconds: 4400),
     )..addStatusListener((status) {
         if (status == AnimationStatus.completed && _stage != _Stage.done) {
           setState(() => _stage = _Stage.done);
@@ -206,16 +207,31 @@ class _SealCeremonyPageState extends State<SealCeremonyPage>
       child: LayoutBuilder(
         builder: (context, box) {
           final rise = box.maxHeight * 0.26;
+          final cy = box.maxHeight / 2;
+          // The folding letter: sheet 232x312, so a 104-high packet. It
+          // folds above the envelope, then slides in past its mouth.
+          const sheetW = 232.0, sheetH = 312.0;
+          final packetH = TrifoldSheet.packetHeight(sheetH);
+          final sheetTop = cy - 300; // packet lands at [cy-196, cy-92]
+          final mouthY = cy - 74; // just inside the envelope's top edge
+          final slideDist = mouthY - (sheetTop + packetH) + 8;
           return AnimatedBuilder(
             animation: _ctl,
             builder: (context, _) {
               final t = _ctl.value;
-              final stampT =
-                  Curves.easeOutBack.transform((t / 0.18).clamp(0.0, 1.0));
+              // Prologue: the letter folds itself (to .34) and slips into
+              // the envelope (.38-.52); then the send: stamp, rise, rings.
+              final foldT = ((t - 0.04) / 0.30).clamp(0.0, 1.0);
+              final envInT =
+                  Curves.easeOut.transform(((t - 0.26) / 0.10).clamp(0.0, 1.0));
+              final slideT = Curves.easeInCubic
+                  .transform(((t - 0.38) / 0.14).clamp(0.0, 1.0));
+              final stampT = Curves.easeOutBack
+                  .transform(((t - 0.54) / 0.10).clamp(0.0, 1.0));
               final riseT = Curves.easeInCubic
-                  .transform(((t - 0.24) / 0.38).clamp(0.0, 1.0));
+                  .transform(((t - 0.66) / 0.22).clamp(0.0, 1.0));
               final textT = Curves.easeOut
-                  .transform(((t - 0.66) / 0.28).clamp(0.0, 1.0));
+                  .transform(((t - 0.84) / 0.16).clamp(0.0, 1.0));
 
               return Stack(
                 children: [
@@ -233,20 +249,53 @@ class _SealCeremonyPageState extends State<SealCeremonyPage>
                       size: Size(box.maxWidth, box.maxHeight),
                       painter: _CeremonyPainter(t: t, rise: rise),
                     ),
-                  // The letter: stamped, then rising into the night.
-                  if (riseT < 1)
+                  // The envelope: waiting open-mouthed, stamped, then
+                  // rising into the night.
+                  if (envInT > 0 && riseT < 1)
                     Center(
                       child: Transform.translate(
                         offset: Offset(0, -rise * riseT),
                         child: Transform.scale(
                           scale: 1 - 0.96 * riseT,
                           child: Opacity(
-                            opacity: (1 - riseT * 0.85).clamp(0.0, 1.0),
+                            opacity:
+                                (envInT * (1 - riseT * 0.85)).clamp(0.0, 1.0),
                             child: _Envelope(
                               line: _envelopeLine,
                               stamp: stampT,
                             ),
                           ),
+                        ),
+                      ),
+                    ),
+                  // The sheet, folding and slipping in. Clipped at the
+                  // envelope's mouth so it truly goes inside.
+                  if (slideT < 1)
+                    Positioned.fill(
+                      child: ClipRect(
+                        clipper: slideT > 0
+                            ? AboveLineClipper(mouthY)
+                            : const AboveLineClipper(100000),
+                        child: Stack(
+                          children: [
+                            Positioned(
+                              top: sheetTop + slideDist * slideT,
+                              left: (box.maxWidth - sheetW) / 2,
+                              child: Opacity(
+                                opacity: (t / 0.04).clamp(0.0, 1.0),
+                                child: TrifoldSheet(
+                                  fold: foldT,
+                                  width: sheetW,
+                                  height: sheetH,
+                                  seed: _envelopeLine.hashCode,
+                                  child: MiniLetterFace(
+                                    date: widget.store.now(),
+                                    body: widget.body,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -374,8 +423,8 @@ class _CeremonyPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final riseT =
-        Curves.easeInCubic.transform(((t - 0.24) / 0.38).clamp(0.0, 1.0));
-    final ringsT = ((t - 0.58) / 0.42).clamp(0.0, 1.0);
+        Curves.easeInCubic.transform(((t - 0.66) / 0.22).clamp(0.0, 1.0));
+    final ringsT = ((t - 0.84) / 0.16).clamp(0.0, 1.0);
     final point = size.center(Offset.zero).translate(0, -rise * riseT);
 
     // The star the letter becomes.

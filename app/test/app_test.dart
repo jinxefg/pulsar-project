@@ -86,10 +86,10 @@ void main() {
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
 
-    // The arrival ceremony plays first — the body stays private until the
-    // reader asks for it.
+    // The arrival ceremony plays first — and ends with the letter out of
+    // its envelope, unfolded, its words already in your hands.
     expect(find.text('It found you.'), findsOneWidget);
-    expect(find.text('Hello from a year ago.'), findsNothing);
+    expect(find.text('Hello from a year ago.'), findsWidgets);
     expect(store.opened, hasLength(1));
 
     await tester.tap(find.text('Read it ✳'));

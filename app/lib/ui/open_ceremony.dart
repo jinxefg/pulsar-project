@@ -6,6 +6,7 @@ import '../models/models.dart';
 import '../store/store.dart';
 import '../theme.dart';
 import 'envelope.dart';
+import 'fold.dart';
 import 'letter_page.dart';
 import 'night_sky.dart';
 import 'signal_star.dart';
@@ -55,7 +56,7 @@ class _OpenCeremonyPageState extends State<OpenCeremonyPage>
     super.initState();
     _ctl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 3200),
+      duration: const Duration(milliseconds: 4600),
     )..addStatusListener((status) {
         if (status == AnimationStatus.completed && _stage != _Stage.done) {
           setState(() => _stage = _Stage.done);
@@ -199,36 +200,85 @@ class _OpenCeremonyPageState extends State<OpenCeremonyPage>
       },
       child: LayoutBuilder(
         builder: (context, box) {
+          final cy = box.maxHeight / 2;
+          // The unfolding letter: the seal ceremony's sheet, coming back
+          // out. Same geometry — 232x312 sheet, 104-high packet, the
+          // envelope's mouth just inside its top edge.
+          const sheetW = 232.0, sheetH = 312.0;
+          final packetH = TrifoldSheet.packetHeight(sheetH);
+          final mouthY = cy - 74;
+          final outStartTop = mouthY + 6 - packetH; // packet hidden inside
+          const outDist = 128.0; // rises clear of the envelope
           return AnimatedBuilder(
             animation: _ctl,
             builder: (context, _) {
               final t = _ctl.value;
               final envT = Curves.easeOutBack
-                  .transform(((t - 0.30) / 0.20).clamp(0.0, 1.0));
+                  .transform(((t - 0.22) / 0.14).clamp(0.0, 1.0));
               final breakT = Curves.easeOutCubic
-                  .transform(((t - 0.56) / 0.20).clamp(0.0, 1.0));
+                  .transform(((t - 0.40) / 0.14).clamp(0.0, 1.0));
+              // The letter leaves its envelope (.56-.68) and unfolds
+              // (.70-.92), settling where your eyes already are.
+              final outT = Curves.easeOutCubic
+                  .transform(((t - 0.56) / 0.12).clamp(0.0, 1.0));
+              final unfoldT = ((t - 0.70) / 0.22).clamp(0.0, 1.0);
+              final settleT = Curves.easeInOut.transform(unfoldT);
               final textT = Curves.easeOut
-                  .transform(((t - 0.78) / 0.22).clamp(0.0, 1.0));
+                  .transform(((t - 0.80) / 0.20).clamp(0.0, 1.0));
 
+              final sheetTop = outStartTop -
+                  outDist * outT +
+                  116 * settleT; // drifts down as it opens
               return Stack(
                 children: [
                   // The star coming down out of the night, and its landing.
-                  if (t < 0.62)
+                  if (t < 0.45)
                     CustomPaint(
                       size: Size(box.maxWidth, box.maxHeight),
                       painter: _ArrivalPainter(t: t),
                     ),
-                  // The light becomes the envelope again.
-                  if (envT > 0)
+                  // The light becomes the envelope again — and once the
+                  // letter has left it, it bows out of the moment.
+                  if (envT > 0 && settleT < 1)
                     Center(
-                      child: Transform.scale(
-                        scale: 0.25 + 0.75 * envT,
-                        child: Opacity(
-                          opacity: envT.clamp(0.0, 1.0),
-                          child: _ArrivedEnvelope(
-                            line: _envelopeLine,
-                            breakT: breakT,
+                      child: Transform.translate(
+                        offset: Offset(0, 14 * settleT),
+                        child: Transform.scale(
+                          scale: 0.25 + 0.75 * envT,
+                          child: Opacity(
+                            opacity: (envT * (1 - settleT)).clamp(0.0, 1.0),
+                            child: _ArrivedEnvelope(
+                              line: _envelopeLine,
+                              breakT: breakT,
+                            ),
                           ),
+                        ),
+                      ),
+                    ),
+                  // The sheet: out past the mouth, then the trifold opens.
+                  if (outT > 0)
+                    Positioned.fill(
+                      child: ClipRect(
+                        clipper: outT < 1
+                            ? AboveLineClipper(mouthY)
+                            : const AboveLineClipper(100000),
+                        child: Stack(
+                          children: [
+                            Positioned(
+                              top: sheetTop,
+                              left: (box.maxWidth - sheetW) / 2,
+                              child: TrifoldSheet(
+                                fold: 1 - unfoldT,
+                                width: sheetW,
+                                height: sheetH,
+                                seed: _envelopeLine.hashCode,
+                                child: MiniLetterFace(
+                                  date: widget.letter.writtenAt,
+                                  body: widget.letter.body,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -386,12 +436,12 @@ class _ArrivalPainter extends CustomPainter {
     final start = Offset(size.width / 2, size.height * 0.16);
     final end = size.center(Offset.zero);
     final descentT =
-        Curves.easeInOutCubic.transform((t / 0.32).clamp(0.0, 1.0));
-    final envT = ((t - 0.30) / 0.20).clamp(0.0, 1.0);
+        Curves.easeInOutCubic.transform((t / 0.24).clamp(0.0, 1.0));
+    final envT = ((t - 0.22) / 0.14).clamp(0.0, 1.0);
     final point = Offset.lerp(start, end, descentT)!;
 
     // The sky lets it go: one ring fading at the departure point.
-    final ringT = (t / 0.26).clamp(0.0, 1.0);
+    final ringT = (t / 0.18).clamp(0.0, 1.0);
     if (ringT < 1) {
       canvas.drawCircle(
         start,
@@ -429,7 +479,7 @@ class _ArrivalPainter extends CustomPainter {
     }
 
     // Landing bloom: a breath of gold as light becomes paper.
-    final bloomT = ((t - 0.28) / 0.24).clamp(0.0, 1.0);
+    final bloomT = ((t - 0.20) / 0.18).clamp(0.0, 1.0);
     if (bloomT > 0 && bloomT < 1) {
       final pulse = math.sin(math.pi * bloomT);
       canvas.drawCircle(

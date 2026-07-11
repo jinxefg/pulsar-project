@@ -37,9 +37,16 @@ class EnvelopeBackPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
       ..color = PPalette.ink.withValues(alpha: 0.10);
+    // A kiss of gold along the top flap's edges — the same gilt as the
+    // sheet inside, so envelope and paper read as one set.
+    final gilt = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.7
+      ..color = PPalette.pulseInk.withValues(alpha: 0.14);
     for (final corner in [Offset.zero, Offset(size.width, 0)]) {
       canvas.drawLine(corner, c, soft);
       canvas.drawLine(corner, c, crisp);
+      canvas.drawLine(corner, c, gilt);
     }
 
     // The bottom flap tucks under — quieter seams up from the low corners.

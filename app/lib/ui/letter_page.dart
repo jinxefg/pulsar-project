@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../theme.dart';
 import 'night_sky.dart';
-import 'signal_star.dart';
 import 'stationery.dart';
 
 /// An opened letter, read on its own paper — unfolding as it arrives.
@@ -62,12 +61,7 @@ class LetterPage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Center(
-                        child: SignalStar(
-                          size: 10,
-                          color: PPalette.pulseInk.withValues(alpha: 0.75),
-                        ),
-                      ),
+                      const Letterhead(),
                       const SizedBox(height: 12),
                       Text(
                         prettyDate(letter.writtenAt),

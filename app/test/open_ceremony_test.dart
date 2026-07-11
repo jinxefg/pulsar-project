@@ -38,13 +38,22 @@ void main() {
     expect(store.opened, hasLength(1));
     expect(find.text('the sealed words'), findsNothing);
 
-    await tester.pumpAndSettle();
-
-    // The arrival names the journey, and the envelope landed with its note.
-    expect(find.text('It found you.'), findsOneWidget);
-    expect(find.textContaining('crossing the dark'), findsOneWidget);
+    // Mid seal-break: the envelope landed with its note, but the words
+    // only exist once the paper has left it. (Two pumps: the ceremony's
+    // clock starts a frame after the commit, so give it its first tick.)
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 1500));
     expect(find.text('for the hard January'), findsWidgets);
     expect(find.text('the sealed words'), findsNothing);
+
+    await tester.pumpAndSettle();
+
+    // The arrival names the journey, and the letter itself came out and
+    // unfolded — the emptied envelope has bowed out of the moment.
+    expect(find.text('It found you.'), findsOneWidget);
+    expect(find.textContaining('crossing the dark'), findsOneWidget);
+    expect(find.text('for the hard January'), findsNothing);
+    expect(find.text('the sealed words'), findsWidgets);
 
     await tester.tap(find.text('Read it ✳'));
     await tester.pumpAndSettle();

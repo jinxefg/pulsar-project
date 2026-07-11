@@ -18,6 +18,8 @@ void main() {
     await tester.pump();
     await tester.scrollUntilVisible(find.text('Seal this letter'), 200,
         scrollable: find.byType(Scrollable).first);
+    // Let the scroll's ballistics settle — a tap mid-scroll is ignored.
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Seal this letter'));
     await tester.pumpAndSettle();
     expect(find.text('When should it find you?'), findsOneWidget);
