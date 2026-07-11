@@ -6,6 +6,7 @@ import '../theme.dart';
 import 'letter_page.dart';
 import 'night_sky.dart';
 import 'pulse.dart';
+import 'signal_star.dart';
 
 /// Everything still sealed: arrivals first, then letters in transit,
 /// then the Warm Letters "open when..." shelf.
@@ -215,7 +216,7 @@ class _TransitCard extends StatelessWidget {
 }
 
 /// The signal's path: sealed date to arrival date, with the letter — a
-/// point of gold light — however far along tonight finds it.
+/// tiny gold star — however far along tonight finds it.
 class _JourneyPath extends StatelessWidget {
   const _JourneyPath(
       {required this.progress, required this.from, required this.to});
@@ -281,15 +282,8 @@ class _PathPainter extends CustomPainter {
       );
     }
 
-    // The letter itself, mid-flight.
-    canvas.drawCircle(
-      Offset(dotX, y),
-      5,
-      Paint()
-        ..color = PPalette.pulse.withValues(alpha: 0.25)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
-    );
-    canvas.drawCircle(Offset(dotX, y), 2.6, Paint()..color = PPalette.pulse);
+    // The letter itself, mid-flight: a tiny sparkle of gold.
+    drawSignalStar(canvas, Offset(dotX, y), 4.6, PPalette.pulse);
   }
 
   @override

@@ -5,6 +5,7 @@ import '../store/store.dart';
 import '../theme.dart';
 import 'night_sky.dart';
 import 'pulse.dart';
+import 'signal_star.dart';
 
 /// The seal, made a moment instead of a dialog: confirm on the night,
 /// watch the letter stamp gold, rise, and become a point of light — a
@@ -381,8 +382,10 @@ class _Envelope extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: const Icon(Icons.star,
-                            size: 15, color: PPalette.night),
+                        child: const Center(
+                          child:
+                              SignalStar(size: 15, color: PPalette.night),
+                        ),
                       ),
                     ),
                   ),
@@ -408,15 +411,23 @@ class _CeremonyPainter extends CustomPainter {
     final ringsT = ((t - 0.58) / 0.42).clamp(0.0, 1.0);
     final point = size.center(Offset.zero).translate(0, -rise * riseT);
 
-    // The point of light the letter becomes.
+    // The star the letter becomes.
     if (riseT > 0.7) {
       final alpha = ((riseT - 0.7) / 0.3).clamp(0.0, 1.0);
-      final glow = Paint()
-        ..color = PPalette.pulse.withValues(alpha: 0.35 * alpha)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10);
-      canvas.drawCircle(point, 8, glow);
       canvas.drawCircle(
-          point, 3.5, Paint()..color = PPalette.pulse.withValues(alpha: alpha));
+        point,
+        8,
+        Paint()
+          ..color = PPalette.pulse.withValues(alpha: 0.35 * alpha)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
+      );
+      drawSignalStar(
+        canvas,
+        point,
+        5.5,
+        PPalette.pulse.withValues(alpha: alpha),
+        glow: 0,
+      );
     }
 
     // First rings ripple out as the signal departs.
