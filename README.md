@@ -17,6 +17,17 @@ Writing-ritual-first · text-only · Flutter + web/PWA + Supabase later
 (the Marginalia playbook). Local storage now; accounts + sync are the natural
 next build.
 
+## Keepsakes (build 9)
+
+A letter can carry **photos and voice notes**, added while you write and
+**sealed with the words** — hidden until the letter is opened, then revealed
+on the opened page. A sealed envelope advertises only a *count* of what waits
+inside, never the content. Keepsakes ride inline (compressed base64) in each
+letter, so they persist and sync for free, under a soft per-letter size
+budget. Photos: `image_picker` → pure-Dart compression. Voice: `record`
+(opus) → `audioplayers` playback. Web-first; a platform seam reads the
+recorded bytes back on each target.
+
 ## Layout
 
 ```

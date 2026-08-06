@@ -100,12 +100,26 @@ before any store listing, domain purchase, or public page.
 - 2026-07-10 — Allysa: **all three v0 calls landed** — writing ritual leads,
   text-only, Marginalia stack. She renamed the channel #pulsar-project and
   created `jinxefg/pulsar-project` herself. v0 build greenlit.
+- 2026-08-06 — Allysa: **"Go ahead and do photos and voice."** The text-only
+  fast-follow, built: letters carry photos + voice notes, sealed with the
+  words and revealed only on open (build 9). Delivered the no-peek-covers-
+  keepsakes way, inline-base64 storage (no new backend, syncs for free).
 
 ## Status
 
-**v0 built + on GitHub (2026-07-10).** `app/` holds the Flutter app: write →
-seal (no peek) → arrives-on-the-date, plus the Warm Letters "open when..."
-shelf. Text-only, local storage behind the Marginalia storage seam. Next
-builds: PWA deploy (jinxefg.github.io/pulsar/, Marginalia pattern) and
-Supabase accounts + sync. Open design question: what happens to an opened
-warm letter — archive forever vs "re-seal a copy."
+**Build 9 live: photos + voice on letters** (2026-08-06). A letter can now
+carry keepsakes — photos (camera/library, compressed) and voice notes (opus,
+2-min cap) — captured during the writing ritual and **sealed with the body**:
+the no-peek rule covers pictures and voice exactly as it covers the words.
+They reveal on the opened letter page (photos, then playable voice notes); a
+sealed envelope shows only a keepsake *count*, never content. Keepsakes ride
+inline (compressed base64) inside each letter, so they persist locally and
+sync on the same LWW clock — no new backend — under a soft per-letter size
+budget + count caps. **Scale follow:** move media to Supabase Storage (à la
+Marginalia's Scrapbook) when letter volume makes inline base64 heavy; the
+full-state sync GET pulls all letters each round.
+
+Earlier: v0 (write → seal → arrive + Warm Letters shelf, 2026-07-10), PWA
+deploy at jinxefg.github.io/pulsar/, Supabase accounts + cross-device sync
+(build 8, 2026-07-11). Open design question, still open: what happens to an
+opened warm letter — archive forever vs "re-seal a copy."
