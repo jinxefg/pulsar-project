@@ -2,6 +2,13 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<!-- Keepsakes on letters (build 9): camera/photos and the microphone. -->
+	<key>NSCameraUsageDescription</key>
+	<string>Attach a photo to a letter you're sealing.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Attach a photo from your library to a letter you're sealing.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Record a voice note to seal inside a letter.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

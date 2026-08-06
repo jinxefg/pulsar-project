@@ -14,6 +14,13 @@ dependencies:
   path_provider: ^2.1.4
   supabase_flutter: ^2.16.0
   web: ^1.1.0
+  # Photos + voice on letters (build 9). image = pure-Dart compression;
+  # image_picker = camera/library; record = voice capture; audioplayers =
+  # playback of a sealed voice note on the opened letter.
+  image: ^4.9.1
+  image_picker: ^1.2.3
+  record: ^6.1.2
+  audioplayers: ^6.1.0
 
 dev_dependencies:
   flutter_test:

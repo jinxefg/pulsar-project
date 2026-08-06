@@ -20,6 +20,7 @@ Future<bool?> showSealCeremony(
   String? envelopeNote,
   DateTime? deliverOn,
   String? condition,
+  List<Attachment> attachments = const [],
 }) {
   return Navigator.of(context).push<bool>(
     PageRouteBuilder(
@@ -34,6 +35,7 @@ Future<bool?> showSealCeremony(
           envelopeNote: envelopeNote,
           deliverOn: deliverOn,
           condition: condition,
+          attachments: attachments,
         ),
       ),
     ),
@@ -51,6 +53,7 @@ class SealCeremonyPage extends StatefulWidget {
     this.envelopeNote,
     this.deliverOn,
     this.condition,
+    this.attachments = const [],
   });
 
   final PulsarStore store;
@@ -59,6 +62,7 @@ class SealCeremonyPage extends StatefulWidget {
   final String? envelopeNote;
   final DateTime? deliverOn;
   final String? condition;
+  final List<Attachment> attachments;
 
   @override
   State<SealCeremonyPage> createState() => _SealCeremonyPageState();
@@ -120,6 +124,7 @@ class _SealCeremonyPageState extends State<SealCeremonyPage>
       envelopeNote: widget.envelopeNote,
       deliverOn: widget.deliverOn,
       condition: widget.condition,
+      attachments: widget.attachments,
     );
     if (!mounted) return;
     _ctl.forward();

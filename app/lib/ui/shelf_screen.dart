@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../store/store.dart';
 import '../theme.dart';
+import 'attachments.dart';
 import 'envelope.dart';
 import 'let_go.dart';
 import 'night_sky.dart';
@@ -217,6 +218,7 @@ class _ArrivedCard extends StatelessWidget {
                     style: const TextStyle(
                         color: PPalette.inkFaded, fontSize: 13),
                   ),
+                  SealedKeepsakeLine(letter: letter),
                 ],
               ),
             ),
@@ -282,6 +284,7 @@ class _TransitCard extends StatelessWidget {
                 ),
               ],
             ),
+            SealedKeepsakeLine(letter: letter),
             const SizedBox(height: 12),
             _JourneyPath(
               progress: progress,
@@ -408,6 +411,7 @@ class _WarmCard extends StatelessWidget {
                   Text('Sealed ${prettyDate(letter.writtenAt)}',
                       style: const TextStyle(
                           color: PPalette.inkFaded, fontSize: 13)),
+                  SealedKeepsakeLine(letter: letter),
                 ],
               ),
             ),

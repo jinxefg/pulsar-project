@@ -1,9 +1,48 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pulsar/models/models.dart';
 import 'package:pulsar/store/storage.dart';
 import 'package:pulsar/store/store.dart';
 
 void main() {
+  test('sealing keepsakes persists them, still sealed, across reload',
+      () async {
+    final storage = InMemoryStorage();
+    final store = PulsarStore(storage);
+    store.now = () => DateTime(2026, 7, 10);
+    await store.load();
+
+    await store.seal(
+      kind: SealKind.date,
+      body: 'a photo of today',
+      deliverOn: DateTime(2027, 1, 10),
+      attachments: [
+        Attachment.fromBytes(
+            kind: AttachmentKind.photo,
+            mime: 'image/jpeg',
+            bytes: Uint8List.fromList(const [10, 20, 30])),
+        Attachment.fromBytes(
+            kind: AttachmentKind.voice,
+            mime: 'audio/webm;codecs=opus',
+            bytes: Uint8List.fromList(const [40, 50]),
+            durationMs: 8000),
+      ],
+    );
+
+    final reloaded = PulsarStore(storage);
+    reloaded.now = () => DateTime(2026, 7, 11);
+    await reloaded.load();
+
+    final l = reloaded.letters.single;
+    // Still sealed on reload — keepsakes ride inside a letter still in transit.
+    expect(reloaded.inTransit, hasLength(1));
+    expect(l.photoCount, 1);
+    expect(l.voiceCount, 1);
+    expect(l.attachments.first.bytes, Uint8List.fromList(const [10, 20, 30]));
+    expect(l.attachments.last.durationMs, 8000);
+  });
+
   test('seal → persist → reload keeps the letter sealed', () async {
     final storage = InMemoryStorage();
     final store = PulsarStore(storage);

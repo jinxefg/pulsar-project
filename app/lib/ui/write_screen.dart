@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../store/store.dart';
 import '../theme.dart';
+import 'attachments.dart';
 import 'night_sky.dart';
 import 'seal_ceremony.dart';
 import 'stationery.dart';
@@ -21,6 +22,7 @@ class WriteScreen extends StatefulWidget {
 class _WriteScreenState extends State<WriteScreen> {
   final _body = TextEditingController();
   final _envelope = TextEditingController();
+  List<Attachment> _attachments = const [];
   bool _writing = false;
 
   @override
@@ -30,7 +32,10 @@ class _WriteScreenState extends State<WriteScreen> {
     super.dispose();
   }
 
+  // Words OR keepsakes are enough to seal — a photo and a voice note make a
+  // letter too, even wordless.
   bool get _hasWords => _body.text.trim().isNotEmpty;
+  bool get _sealable => _hasWords || _attachments.isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
@@ -121,14 +126,20 @@ class _WriteScreenState extends State<WriteScreen> {
                   ),
                 ),
               ),
+              const SizedBox(height: 18),
+              // Keepsakes — a photo, your own voice — sealed in with the words.
+              AttachmentEditor(
+                attachments: _attachments,
+                onChanged: (next) => setState(() => _attachments = next),
+              ),
               const SizedBox(height: 20),
-              // The seal glows awake once there are words worth keeping.
+              // The seal glows awake once there's something worth keeping.
               AnimatedContainer(
                 duration: const Duration(milliseconds: 500),
                 curve: Curves.easeOut,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(24),
-                  boxShadow: _writing
+                  boxShadow: _sealable
                       ? [
                           BoxShadow(
                             color: PPalette.pulse.withValues(alpha: 0.30),
@@ -139,7 +150,7 @@ class _WriteScreenState extends State<WriteScreen> {
                       : const [],
                 ),
                 child: FilledButton.icon(
-                  onPressed: _writing ? _startSeal : null,
+                  onPressed: _sealable ? _startSeal : null,
                   icon: const Icon(Icons.mail_lock_outlined),
                   label: const Text('Seal this letter'),
                 ),
@@ -172,12 +183,16 @@ class _WriteScreenState extends State<WriteScreen> {
       envelopeNote: _envelope.text,
       deliverOn: choice.deliverOn,
       condition: choice.condition,
+      attachments: _attachments,
     );
     if (sealed != true || !mounted) return;
 
     _body.clear();
     _envelope.clear();
-    setState(() => _writing = false);
+    setState(() {
+      _attachments = const [];
+      _writing = false;
+    });
     FocusScope.of(context).unfocus();
   }
 }

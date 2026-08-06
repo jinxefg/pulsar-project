@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:pulsar/models/models.dart';
@@ -241,6 +243,36 @@ void main() {
       phone.letters.map((l) => l.body).toSet(),
       laptop.letters.map((l) => l.body).toSet(),
     );
+  });
+
+  test('a keepsake rides the sync and comes back byte-for-byte', () async {
+    final remote = FakeRemote();
+    final phone = await freshStore();
+    await phone.seal(
+      kind: SealKind.date,
+      body: 'a photo for later',
+      deliverOn: DateTime(2030),
+      attachments: [
+        Attachment.fromBytes(
+            kind: AttachmentKind.photo,
+            mime: 'image/jpeg',
+            bytes: Uint8List.fromList(const [11, 22, 33, 44])),
+      ],
+    );
+    await SyncEngine(phone, remote).sync();
+
+    final laptop = await freshStore();
+    laptop.now = () => DateTime(2026, 7, 10);
+    final report = await SyncEngine(laptop, remote).sync();
+
+    expect(report.pulled, 1);
+    final pulled = laptop.letters.single;
+    // Pulled sealed: keepsakes crossed devices, and the letter is still in
+    // transit — nothing about sync unsealed the photo.
+    expect(pulled.stateOn(laptop.now()), LetterState.inTransit);
+    expect(pulled.photoCount, 1);
+    expect(
+        pulled.attachments.single.bytes, Uint8List.fromList(const [11, 22, 33, 44]));
   });
 
   test('tombstones survive a store save/load round-trip', () async {

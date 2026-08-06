@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/models.dart';
 import '../theme.dart';
+import 'attachments.dart';
 import 'night_sky.dart';
 import 'stationery.dart';
 
@@ -72,7 +73,11 @@ class LetterPage extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      Text(letter.body, style: letterBody),
+                      if (letter.body.trim().isNotEmpty)
+                        Text(letter.body, style: letterBody),
+                      // The keepsakes, unsealed with the words: photos, then
+                      // any voice notes to play.
+                      OpenedKeepsakes(attachments: letter.attachments),
                     ],
                   ),
                 ),

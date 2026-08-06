@@ -65,6 +65,7 @@ class PulsarStore extends ChangeNotifier {
     String? envelopeNote,
     DateTime? deliverOn,
     String? condition,
+    List<Attachment> attachments = const [],
   }) async {
     assert(kind == SealKind.date ? deliverOn != null : condition != null,
         'a date seal needs a day, a warm seal needs a condition');
@@ -76,6 +77,7 @@ class PulsarStore extends ChangeNotifier {
       writtenAt: now(),
       deliverOn: deliverOn,
       condition: condition,
+      attachments: List.unmodifiable(attachments),
     );
     letters.add(letter);
     await _save();

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pulsar/models/models.dart';
 
@@ -85,5 +87,46 @@ void main() {
     for (var i = 0; i < 500; i++) {
       expect(seen.add(newId()), isTrue);
     }
+  });
+
+  group('attachments', () {
+    Attachment photo() => Attachment.fromBytes(
+        kind: AttachmentKind.photo,
+        mime: 'image/jpeg',
+        bytes: Uint8List.fromList(const [1, 2, 3]));
+    Attachment voice() => Attachment.fromBytes(
+        kind: AttachmentKind.voice,
+        mime: 'audio/webm;codecs=opus',
+        bytes: Uint8List.fromList(const [4, 5, 6]),
+        durationMs: 3000);
+
+    test('a letter defaults to no keepsakes', () {
+      expect(dateLetter().attachments, isEmpty);
+      expect(dateLetter().hasAttachments, isFalse);
+    });
+
+    test('keepsakes roundtrip inside the sealed letter json', () {
+      final l = Letter(
+        id: 'k1',
+        kind: SealKind.date,
+        body: 'with a photo and my voice',
+        writtenAt: DateTime(2026, 7, 10),
+        deliverOn: DateTime(2027, 1, 1),
+        attachments: [photo(), voice(), photo()],
+      );
+      final back = Letter.fromJson(l.toJson());
+
+      expect(back.attachments, hasLength(3));
+      expect(back.photoCount, 2);
+      expect(back.voiceCount, 1);
+      expect(back.hasAttachments, isTrue);
+      expect(back.attachments[1].kind, AttachmentKind.voice);
+      expect(back.attachments[1].durationMs, 3000);
+      expect(back.attachments.first.bytes, Uint8List.fromList(const [1, 2, 3]));
+    });
+
+    test('toJson omits an empty attachments list', () {
+      expect(dateLetter().toJson().containsKey('attachments'), isFalse);
+    });
   });
 }
